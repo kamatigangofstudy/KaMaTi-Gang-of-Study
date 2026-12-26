@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -51,6 +51,23 @@ export default function App() {
     window.addEventListener('hashchange', handleHashChange);
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
+
+  const isFirstRouteRef = useRef(true);
+
+  // Track SPA route changes in Google Analytics
+  useEffect(() => {
+    if (isFirstRouteRef.current) {
+      isFirstRouteRef.current = false;
+      return;
+    }
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'page_view', {
+        page_path: window.location.pathname + window.location.hash,
+        page_location: window.location.href,
+        page_title: document.title
+      });
+    }
+  }, [currentRoute]);
 
   const navigate = (path) => {
     window.location.hash = path;
